@@ -2,7 +2,7 @@
  * @Author: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
  * @Date: 2025-11-08 15:42:11
  * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
- * @LastEditTime: 2025-11-30 19:48:20
+ * @LastEditTime: 2025-11-30 22:55:40
  * @FilePath: \MDK-ARMd:\keilproject\stm32project\stm32-f1-fly\FLCL\FLCL.h
  * @Description: 
  * 
@@ -12,7 +12,7 @@
 #define _FICL_H
 
 #include "main.h"
-
+#include "Common_PID.h"
 
 #define ENMERGENCY_0 0//这个阶段表示发生紧急状况
 #define WAITING_1 1 //这个阶段判断油门是否最低，如果是，变成第二阶段
@@ -72,6 +72,9 @@ typedef struct {
 
 
 /*在头文件中extern,方便别人引用*/
+
+extern uint16_t ADC_Value[8];
+
 extern SLED LED;
 extern _STMPU MPU6050;
 extern _STRemote remote;
@@ -90,6 +93,10 @@ void App_Flight_MPU_Data(void);
 void App_Flight_Remote_Check(uint8_t *buf,uint8_t len);
 void App_Flight_RC_Unlock(void);
 void App_Flight_RC_Analysis(void);
+
+void App_Flight_PID_Control(void);
+
+void App_Flight_Motor_Control(void);
 
 void App_PID_Param_Init(void);
 

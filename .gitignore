@@ -1,0 +1,74 @@
+# Keil MDK-ARM IDE files
+MDK-ARM/*.uvoptx
+MDK-ARM/*.uvprojx
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.uvguix
+
+# Build output files
+MDK-ARM/stm32-f1-fly/*.axf
+MDK-ARM/stm32-f1-fly/*.hex
+MDK-ARM/stm32-f1-fly/*.map
+MDK-ARM/stm32-f1-fly/*.htm
+MDK-ARM/stm32-f1-fly/*.lnp
+MDK-ARM/stm32-f1-fly/*.sct
+MDK-ARM/stm32-f1-fly/*.dep
+MDK-ARM/stm32-f1-fly/*.build_log.htm
+
+# Object files
+MDK-ARM/stm32-f1-fly/*.o
+
+# Dependency files
+MDK-ARM/stm32-f1-fly/*.d
+
+# Cross-reference files
+MDK-ARM/stm32-f1-fly/*.crf
+
+# List files
+MDK-ARM/*.lst
+
+# Temporary files
+MDK-ARM/temp_*.txt
+*.tmp
+
+# Debug configurations
+MDK-ARM/DebugConfig/
+
+# Build output directory
+MDK-ARM/stm32-f1-fly/
+
+# VSCode settings
+.vscode/
+
+# RTE (Run-Time Environment) generated files
+MDK-ARM/RTE/_stm32-f1-fly/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*~
+*.bak
+*.swp
+
+# STM32CubeMX files
+.mxproject
+
+# Keil user interface files (user-specific)
+MDK-ARM/*.uvguix.*
+
+# Compiled/binary files
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Logs
+*.log
+*.log.*
+
+# IDE specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates

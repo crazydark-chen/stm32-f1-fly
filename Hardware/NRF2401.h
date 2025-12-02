@@ -179,4 +179,6 @@ void NRF24L01_SetPower(uint8_t power);
 void NRF24L01_SetDataRate(uint8_t data_rate);
 
 extern uint16_t connect_flag;
+extern uint8_t rx_buff[TX_PLOAD_WIDTH];
+extern uint8_t tx_buff[TX_PLOAD_WIDTH];
 #endif

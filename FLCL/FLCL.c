@@ -8,6 +8,8 @@
 #include "Common_IMU.h"
 #include "tim.h"
 
+uint16_t ADC_Value[8];
+
 Single_PID_Handle_t PIDPitch;
 Single_PID_Handle_t PIDRoll;
 Single_PID_Handle_t PIDYaw;
@@ -18,7 +20,7 @@ Single_PID_Handle_t PIDRateZ;//PID结构体句柄
 Single_PID_Handle_t *PID_ALL[]={&PIDPitch,&PIDRoll,&PIDYaw,&PIDRateX,&PIDRateY,&PIDRateZ};
 
 float bat_val;
-extern uint16_t ADC_Value[8];
+
 SLED LED = {1000, AlwaysOff};
 uint16_t LED_count = 0;
 ACCEL_t accel;
@@ -226,7 +228,6 @@ void App_Flight_Remote_Check(uint8_t *buf, uint8_t len)
  * @description: 检测解锁指令是否完成，管理无人机控制状态
  * @return {*}
  */
-
 void App_Flight_RC_Unlock(void)
 {
     /*解锁指令：油门最低--》油门最高--》油门最低--》》解锁*/
@@ -348,7 +349,10 @@ void App_Flight_RC_Analysis(void)
         }
     }
 }
-
+/**
+ * @description: 判断是否解锁后开始pid计算
+ * @return {*}
+ */
 void App_Flight_PID_Control(void)
 {
     static uint8_t status = WAITING_1;
@@ -397,7 +401,7 @@ void App_Flight_PID_Control(void)
 }
 
 /**
- * @description: 电机控制
+ * @description: 根据标志位判断是否飞控是否处于解锁状态后根据情况完成电机控制
  * @return {*}
  */
 void App_Flight_Motor_Control(void)
@@ -494,3 +498,5 @@ void App_PID_Param_Init(void)
     PIDRoll.kd=0.0f;
     PIDYaw.kd=0.0f;
 }
+
+

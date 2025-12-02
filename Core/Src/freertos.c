@@ -41,22 +41,23 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
+
 /*2ms周期任务配置*/
 #define TASK_2MS_STACK_DEPTH 256
-#define TASK_2MS_PRIORITY 2
+#define TASK_2MS_PRIORITY 4
 TaskHandle_t Task_2ms_Handle;
 void App_Task_2MS(void *pvParameters);
 
 /*4ms周期任务配置*/
 #define TASK_4MS_STACK_DEPTH 256
-#define TASK_4MS_PRIORITY 2
+#define TASK_4MS_PRIORITY 3
 TaskHandle_t Task_4ms_Handle;
 void App_Task_4MS(void *pvParameters);
 
 
 /*50ms周期任务配置*/
 #define TASK_50MS_STACK_DEPTH 256
-#define TASK_250S_PRIORITY 2
+#define TASK_50MS_PRIORITY 2
 TaskHandle_t Task_50ms_Handle;
 void App_Task_50MS(void *pvParameters);
 
@@ -99,15 +100,9 @@ void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
   */
 void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN Init */
-   if(HAL_OK!=Int_MPU6050_Init());
-   {
-    
-   }
-   if(HAL_OK!=NRF24L01_Init())
-   {
 
 
-   }
+  
   /* USER CODE END Init */
 
   /* USER CODE BEGIN RTOS_MUTEX */
@@ -150,70 +145,91 @@ void MX_FREERTOS_Init(void) {
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
-  /* Infinite loop */
-  /*测试电源管理*/
-  //  HAL_ADC_Start_DMA(&hadc1,(uint32_t* )ADC_Value, 8);//这里数组必须预留一定位置不然程序将会卡死（bug)
 
-   /*测试LED灯控*/
-  //  LED.status=WARNING;
+  taskENTER_CRITICAL();
+  
+  // 创建2ms周期任务
+  xTaskCreate((TaskFunction_t)App_Task_2MS,(char *)"Task_2ms",(configSTACK_DEPTH_TYPE)TASK_2MS_STACK_DEPTH,(void *)NULL,(UBaseType_t)TASK_2MS_PRIORITY,(TaskHandle_t*)&Task_2ms_Handle);
+  
+  // 创建4ms周期任务
+  xTaskCreate((TaskFunction_t)App_Task_4MS,(char *)"Task_4ms",(configSTACK_DEPTH_TYPE)TASK_4MS_STACK_DEPTH,(void *)NULL,(UBaseType_t)TASK_4MS_PRIORITY,(TaskHandle_t*)&Task_4ms_Handle);
+  
+  // 创建50ms周期任务
+  xTaskCreate((TaskFunction_t)App_Task_50MS,(char *)"Task_50ms",(configSTACK_DEPTH_TYPE)TASK_50MS_STACK_DEPTH,(void *)NULL,(UBaseType_t)TASK_50MS_PRIORITY,(TaskHandle_t*)&Task_50ms_Handle);
 
-
-
-  // /*测试NRF24L01通信*/
-  // NRF24L01_RX_Mode();
-  // uint8_t rx_buf[28]={0};
-  // NRF24L01_Check();
-  // /*初始化内外环的PID参数*/
-  // App_PID_Param_Init();
-  for(;;)
-  {
-
-    /*======测试读取电压====*/
-    // HAL_ADC_GetValue();//不使用DMA时
-    // bat_val=ADC_Value[0]*3.3/4095*2;
-    // printf("电池电压:%1.f",bat_val);
-    // APP_FLIGHT_Vol_Check();//电压检测
-
-
-    /*=========测试LED==========*/
-    // LED_Toggle(LED1_GPIO_Port,LED1_Pin);
-    // LED_Toggle(LED2_GPIO_Port,LED2_Pin);
-    // LED_Toggle(LED3_GPIO_Port,LED3_Pin);
-    // LED_Toggle(LED4_GPIO_Port,LED4_Pin);
-    /*========测试灯控状态=========*/
-    
-    // App_Flight_PilotLED();
-
-    /*==========测试MPU6050数据处理=========*/
-    // App_Flight_MPU_Data();
-    //此处应添加打印
-
-    // /*======测试IMU======*/
-    // App_Flight_MPU_Data();//获取数据
-    // gyroAccel.accel.x=MPU6050.ax;
-    // gyroAccel.accel.y=MPU6050.ay;
-    // gyroAccel.accel.z=MPU6050.az;
-    // gyroAccel.gyro.x=MPU6050.gx;
-    // gyroAccel.gyro.y=MPU6050.gy;
-    // gyroAccel.gyro.z=MPU6050.gz;
-    // Common_IMU_GetEulerAngle(&gyroAccel,&eulerAngle, 0.006f);
-    // printf("pitch=%.1f\r\n",eulerAngle.pitch);
-    // printf("roll=%.1f\r\n",eulerAngle.roll);
-    // printf("yaw=%1.f\r\n",eulerAngle.yaw);
-
-    // /*=======测试NRF24L01通信========*/
-
-    // NRF24L01_RxPacket(rx_buf);
-    // App_Flight_Remote_Check(rx_buf,28);
-    // App_Flight_RC_Analysis();
-    // HAL_Delay(6);
-
-  }
+  vTaskDelete(NULL);
+  taskEXIT_CRITICAL();
+  
   /* USER CODE END StartDefaultTask */
 }
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
 
-/* USER CODE END Application */
+/**
+ * @description: 读取处理好的MPU6050数据，完成PID控制
+ * @param {void} *argument
+ * @return {*}
+ */
+void App_Task_2MS(void *argument)
+{
+  TickType_t pxPreviousWakeTime;
+  pxPreviousWakeTime=xTaskGetTickCount();
+  while(1)
+  {
+    /*获取MPU6050六轴数据*/
+    App_Flight_MPU_Data();
+    gyroAccel.accel.x=MPU6050.ax;
+    gyroAccel.accel.y=MPU6050.ay;
+    gyroAccel.accel.z=MPU6050.az;
+    gyroAccel.gyro.x=MPU6050.gx;
+    gyroAccel.gyro.y=MPU6050.gy;
+    gyroAccel.gyro.z=MPU6050.gz;
+    /*计算欧拉角，注意第二个参数需要等于调用周期*/
+    Common_IMU_GetEulerAngle(&gyroAccel,&eulerAngle,0.002f);
+    /*三个串级PID计算*/
+    App_Flight_PID_Control();//判断是否解锁后完成pid计算
+    App_Flight_Motor_Control();//刷新电机重装载值
+    vTaskDelayUntil(&pxPreviousWakeTime,2);//延迟两个系统时
+  }
+}
 
+
+/**
+ * @description: 遥控器数据接收解析任务
+ * @param {void} *argument
+ * @return {*}
+ */
+void App_Task_4MS(void *argument)
+{
+  TickType_t pxPreviousWakeTime;
+  pxPreviousWakeTime=xTaskGetTickCount();
+  while(1)
+  {
+    /*2.4G接收数据，注意调用周期<=发送周期*/
+    NRF24L01_RxPacket(rx_buff);//读数据
+    /*解析要控制数据，进行校验*/
+    App_Flight_Remote_Check(rx_buff,TX_PLOAD_WIDTH);//解析收到的数据
+    /*遥控器指令的处理，解锁、失联*/
+    App_Flight_RC_Analysis();//分析数据代表的具体指令
+    vTaskDelayUntil(&pxPreviousWakeTime,4);//延迟两个系统时
+  }
+}
+
+/**
+ * @description: 根据无人机当前的操控状态，执行LED灯控制
+ * @param {void} *argument
+ * @return {*}
+ */
+void App_Task_50MS(void *argument)
+{
+  TickType_t pxPreviousWakeTime;
+  pxPreviousWakeTime=xTaskGetTickCount();
+  while(1)
+  {
+    /*灯控处理*/
+    App_Flight_PilotLED();
+    vTaskDelayUntil(&pxPreviousWakeTime,50);//延迟两个系统时
+  }
+}
+/* USER CODE END Application */

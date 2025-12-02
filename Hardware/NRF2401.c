@@ -1,7 +1,8 @@
 #include "NRF2401.h"
 
 uint16_t connect_flag=1;//连接状态标志位，用于后续判断是否失联
-
+uint8_t rx_buff[TX_PLOAD_WIDTH]={0};//定义接收遥控数据的数组
+uint8_t tx_buff[TX_PLOAD_WIDTH]={0};
 /**
  * @brief NRF24L01写寄存器函数
  * @param reg: 寄存器地址
