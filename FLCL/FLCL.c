@@ -163,7 +163,7 @@ void App_Flight_MPU_Data(void)
 }
 
 /**
- * @description: 解析收到的遥控数据
+ * @description: 解析收到的遥控数据并校验
  * @param {uint8_t} *buf*buf 接收到的遥控数据
  * @param {uint8_t} len 数组长度
  * @return {*}
@@ -225,7 +225,7 @@ void App_Flight_Remote_Check(uint8_t *buf, uint8_t len)
 }
 
 /**
- * @description: 检测解锁指令是否完成，管理无人机控制状态
+ * @description: 检测解锁指令是否完成，管理无人机控制状态，摇杆解锁后长时间不使用再次锁定
  * @return {*}
  */
 void App_Flight_RC_Unlock(void)
@@ -431,7 +431,7 @@ void App_Flight_Motor_Control(void)
         case PROCESS:
          /*正式控制*/
         /*1、摇杆值转换成pwm的范围值*/
-
+        motor1=motor2=motor3=motor4=remote.THR-1000;
 
         /*2、安全考虑，如果油门低，直接不转了*/
         if(remote.THR<1050)

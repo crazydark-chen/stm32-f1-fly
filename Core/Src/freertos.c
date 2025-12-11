@@ -31,6 +31,7 @@
 #include "Int_MPU6050.h"
 #include "Common_IMU.h"
 #include "NRF2401.h"
+#include "adc.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -100,9 +101,11 @@ void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
   */
 void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN Init */
-
-
-  
+  App_PID_Param_Init();
+  NRF24L01_Init();
+  NRF24L01_RX_Mode();
+  Int_MPU6050_Init();
+  HAL_ADC_Start_DMA(&hadc1,(uint32_t* )ADC_Value, 8);//这里数组必须预留一定位置不然程序将会卡死（bug)
   /* USER CODE END Init */
 
   /* USER CODE BEGIN RTOS_MUTEX */
@@ -112,7 +115,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
   /* USER CODE END RTOS_SEMAPHORES */
-
+  
   /* USER CODE BEGIN RTOS_TIMERS */
   /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
@@ -190,7 +193,7 @@ void App_Task_2MS(void *argument)
     /*三个串级PID计算*/
     App_Flight_PID_Control();//判断是否解锁后完成pid计算
     App_Flight_Motor_Control();//刷新电机重装载值
-    vTaskDelayUntil(&pxPreviousWakeTime,2);//延迟两个系统时
+    vTaskDelayUntil(&pxPreviousWakeTime,2);//延迟2个系统时
   }
 }
 
@@ -212,7 +215,7 @@ void App_Task_4MS(void *argument)
     App_Flight_Remote_Check(rx_buff,TX_PLOAD_WIDTH);//解析收到的数据
     /*遥控器指令的处理，解锁、失联*/
     App_Flight_RC_Analysis();//分析数据代表的具体指令
-    vTaskDelayUntil(&pxPreviousWakeTime,4);//延迟两个系统时
+    vTaskDelayUntil(&pxPreviousWakeTime,4);//延迟4个系统时
   }
 }
 
@@ -229,7 +232,7 @@ void App_Task_50MS(void *argument)
   {
     /*灯控处理*/
     App_Flight_PilotLED();
-    vTaskDelayUntil(&pxPreviousWakeTime,50);//延迟两个系统时
+    vTaskDelayUntil(&pxPreviousWakeTime,50);//延迟50个系统时
   }
 }
 /* USER CODE END Application */

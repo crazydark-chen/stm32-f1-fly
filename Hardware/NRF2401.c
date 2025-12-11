@@ -299,7 +299,7 @@ uint8_t NRF24L01_RxPacket(uint8_t *rx_buf)
         
         /* 5¡¢Çå¿ÕRX FIFO */
         NRF24L01_Write_Cmd(FLUSH_RX, 0x00);
-        /*!Ê§ÁµÅÐ¶ÏÂß¼­*/
+        /*!Ê§ÁªÅÐ¶ÏÂß¼­*/
         connect_flag=0;
         /* 6¡¢²âÊÔNRF24L01Í¨ÐÅ*/
         //  for(uint8_t i;i<TX_PLOAD_WIDTH;i++)
